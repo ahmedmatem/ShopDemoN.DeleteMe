@@ -92,6 +92,30 @@ namespace ShopDemoN
         private void SortSelectedIndexChanged(object sender, EventArgs e)
         {
             var selectedIndex = comboBoxSort.SelectedIndex;
+            List<Category> sortedCategories = SortCategories(selectedIndex);
+            categoryBindingSource.DataSource = sortedCategories;
+        }
+
+        private List<Category> SortCategories(int selectedIndex)
+        {
+            var filterText = textBoxFilter.Text.Trim();
+            using (var context = new ShopDemoDbContext())
+            {
+                var filteredCategories = context.Categories
+                    .Where(c => c.CategoryName.Contains(filterText));
+                switch (selectedIndex)
+                {
+                    case 0:
+                        // сортиране по име на категория (А->Я)
+                        return filteredCategories.OrderBy(c => c.CategoryName).ToList();
+                    case 1:
+                        // сортиране по име на категория (Я->А)
+                        return filteredCategories.OrderByDescending(c => c.CategoryName).ToList();
+                    default:
+                        // неопределено сортиране
+                        return filteredCategories.ToList();
+                }
+            }
         }
     }
 }
